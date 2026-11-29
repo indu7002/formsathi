@@ -1,0 +1,294 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormSathi | Digital India Voice Citizen Portal</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body onclick="greetOnce()">
+  <div class="tricolor"></div>
+  <div class="top-strip">
+    <span>🇮🇳 Citizen Digital Assistance Initiative • Voice-Enabled Public Form Portal</span>
+    <span>Accessibility: High Contrast | Multi-Language Voice Support</span>
+  </div>
+  <header>
+    <div class="brand" onclick="goHome()">
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="22" fill="#FFFFFF" stroke="#FF9933" stroke-width="3"/>
+        <path d="M16 13H28L33 18V35H16V13Z" fill="#0B2447"/>
+        <rect x="22" y="19" width="5" height="9" rx="2.5" fill="#FF9933"/>
+        <path d="M19 25.5C19 28.3 21.2 30.5 24 30.5C26.8 30.5 29 28.3 29 25.5" stroke="#138808" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>FormSathi <span style="display:inline;font-size:18px;color:#FF9933;">(फॉर्मसाथी)</span></h1>
+        <span>National Voice-First Citizen Form Filling Companion</span>
+      </div>
+    </div>
+    <div class="lang-box">
+      <span style="font-size:14px;font-weight:600;">Language:</span>
+      <select id="langSelect" class="lang-select" onchange="changeLang()">
+        <option value="en-IN">English (India)</option>
+        <option value="hi-IN">Hindi / Hinglish (हिंदी)</option>
+        <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="homeView" class="hero">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div class="gov-tag">Digital Public Service Portal • Zero Typing Required</div>
+        <button class="hear-btn" onclick="speakWelcome(event)">🔊 Hear Welcome Guide</button>
+      </div>
+      <h2>Fill Bank, Hospital & Government Forms Simply by Speaking</h2>
+      <p>Designed for senior citizens, rural applicants, and everyday users. Select a citizen service below or upload your own form—FormSathi asks clear questions in your language, verifies account numbers digit-by-digit, and generates a ready-to-print official copy.</p>
+      <div class="how-bar">
+        <div>1. Select or Upload Any Form</div>
+        <div>2. Speak Answers in Your Language</div>
+        <div>3. Verify & Print Official Copy</div>
+      </div>
+      <div class="cards-grid">
+        <div class="service-card" onclick="startForm('kyc')">
+          <div><div style="font-size:28px;">🏦</div><h3>Bank KYC & Account Update</h3><p>Update customer name, mobile number, account number & IFSC with 4-digit voice verification.</p></div>
+          <div class="start-link">Start Voice Form →</div>
+        </div>
+        <div class="service-card" onclick="startForm('opd')">
+          <div><div style="font-size:28px;">🏥</div><h3>Govt Hospital OPD Slip</h3><p>Generate outpatient registration details quickly without struggling with English forms.</p></div>
+          <div class="start-link">Start Voice Form →</div>
+        </div>
+        <div class="service-card" onclick="startForm('scheme')">
+          <div><div style="font-size:28px;">🌾</div><h3>PM-Kisan Welfare Scheme</h3><p>Apply for direct benefit farmer assistance in Hindi, Kannada, or Indian English.</p></div>
+          <div class="start-link">Start Voice Form →</div>
+        </div>
+        <label class="service-card" style="border-left-color:#138808;background:#F0FDF4;">
+          <div><div style="font-size:28px;">📄</div><h3>Upload Any Custom Form</h3><p>Upload an image or PDF of any office/bank form and fill out details by voice.</p></div>
+          <div class="start-link" style="color:#138808;">Upload File →</div>
+          <input type="file" accept="image/*,.pdf" style="display:none" onchange="handleCustomUpload(event)" />
+        </label>
+      </div>
+    </div>
+
+    <div id="workView" class="workspace">
+      <div class="top-nav">
+        <button class="back-btn" onclick="goHome()">← Back to Services</button>
+        <div class="progress-wrap"><div id="progressBar" class="progress-fill"></div></div>
+        <span id="stepCounter" style="font-weight:700;color:var(--navy);">Question 1</span>
+      </div>
+      <div class="grid">
+        <div class="panel voice-col">
+          <div class="panel-title">1. Voice Assistant (Bolkar Bharein)</div>
+          <div class="prompt-box">
+            <div id="promptText" class="prompt-text">Namaste!</div>
+            <button class="hear-btn" onclick="askCurrentQuestion(true)">🔊 Hear</button>
+          </div>
+          <div class="mic-area">
+            <button id="micBtn" class="mic-btn" onclick="toggleMic()">🎤 Tap to<br>Speak</button>
+            <div style="font-size:14px;color:#64748B;margin-top:8px;">Click microphone and speak clearly</div>
+          </div>
+          <div id="transcriptBox" class="transcript">Your spoken words will appear here...</div>
+          <div class="fallback-row">
+            <input id="manualInput" type="text" placeholder="Or type answer / Yes / No..." onkeydown="if(event.key==='Enter') submitManual()" />
+            <button onclick="submitManual()">Submit</button>
+          </div>
+          <div class="cmd-box">
+            <strong>Voice Commands:</strong> Say <b>"Repeat"</b> to hear again • Say <b>"Wrong"</b> or <b>"Go back"</b> to fix previous field • Account & Mobile numbers are read back in 4-digit groups for Yes/No confirmation.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">2. Live Official Form Preview</div>
+          <div class="form-sheet">
+            <div class="form-sheet-header">
+              <strong id="formTitle" style="font-size:19px;color:var(--navy);">Official Form</strong>
+              <span style="font-size:13px;color:#64748B;font-weight:700;">FORM-SATHI VERIFIED</span>
+            </div>
+            <img id="customPreview" alt="Uploaded form preview" />
+            <div id="formFields"></div>
+          </div>
+          <div class="actions">
+            <button class="btn-clear" onclick="resetForm()">Reset Form</button>
+            <button class="btn-download" onclick="window.print()">Download / Print Official Form (PDF)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const WELCOME = {
+      "en-IN": "Namaste! Welcome to FormSathi. Please select a form below or upload your own form to begin speaking.",
+      "hi-IN": "Namaste! FormSathi mein aapka swagat hai. Shuru karne ke liye neeche diya gaya koi form chunein.",
+      "kn-IN": "Namaskara! FormSathi ge swagata. Prarambhisalu kelagina yavudadaru form ayke maadi."
+    };
+
+    const FORMS = {
+      kyc: {
+        title: "BANK KYC & ACCOUNT UPDATE FORM",
+        intro: { "en-IN": "Namaste! Let us fill your Bank KYC form. ", "hi-IN": "Namaste! Chaliye aapka Bank KYC form bharte hain. ", "kn-IN": "Namaskara! Nimma Bank KYC form tumbona. " },
+        fields: [
+          { id: "name", label: "Applicant Full Name", q: { "en-IN": "What is your full name?", "hi-IN": "Aapka poora naam kya hai?", "kn-IN": "Nimma poorthi hesaru enu?" } },
+          { id: "mobile", label: "Registered Mobile Number (10 Digits)", critical: true, len: 10, q: { "en-IN": "Please tell me your 10-digit mobile number.", "hi-IN": "Apna 10 ankon ka mobile number bataiye.", "kn-IN": "Nimma hattu ankigala mobile number heli." } },
+          { id: "account", label: "Bank Account Number", critical: true, minLen: 9, q: { "en-IN": "Please tell me your bank account number.", "hi-IN": "Apna bank account number bataiye.", "kn-IN": "Nimma bank khate sankhye heli." } },
+          { id: "ifsc", label: "Branch IFSC Code", q: { "en-IN": "What is your bank IFSC code?", "hi-IN": "Aapke bank ka IFSC code kya hai?", "kn-IN": "Nimma bank IFSC code enu?" } },
+          { id: "address", label: "Permanent Residential Address", q: { "en-IN": "What is your residential address?", "hi-IN": "Aapka poora pata kya hai?", "kn-IN": "Nimma vilasa enu?" } }
+        ]
+      },
+      opd: {
+        title: "GOVERNMENT HOSPITAL OPD REGISTRATION",
+        intro: { "en-IN": "Namaste! Let us fill your Hospital OPD slip. ", "hi-IN": "Namaste! Chaliye Hospital OPD parchi bharte hain. ", "kn-IN": "Namaskara! Hospital OPD form tumbona. " },
+        fields: [
+          { id: "name", label: "Patient Full Name", q: { "en-IN": "What is the patient's full name?", "hi-IN": "Mareez ka poora naam kya hai?", "kn-IN": "Rogiya poorthi hesaru enu?" } },
+          { id: "age", label: "Age & Gender", q: { "en-IN": "What is the patient's age and gender?", "hi-IN": "Mareez ki umar aur gender kya hai?", "kn-IN": "Vayassu mattu linga enu?" } },
+          { id: "mobile", label: "Emergency Contact Number", critical: true, len: 10, q: { "en-IN": "Tell me a 10-digit contact mobile number.", "hi-IN": "10 ankon ka mobile number bataiye.", "kn-IN": "Nimma hattu ankigala mobile number heli." } },
+          { id: "symptoms", label: "Symptoms / Medical Department", q: { "en-IN": "What symptoms do you have, or which department?", "hi-IN": "Aapko kya takleef hai?", "kn-IN": "Nimge enu samasye ide?" } }
+        ]
+      },
+      scheme: {
+        title: "PM-KISAN SAMMAN NIDHI APPLICATION",
+        intro: { "en-IN": "Namaste! Let us fill your PM-Kisan application. ", "hi-IN": "Namaste! Chaliye PM-Kisan aavedan bharte hain. ", "kn-IN": "Namaskara! PM-Kisan arji tumbona. " },
+        fields: [
+          { id: "name", label: "Farmer Full Name", q: { "en-IN": "What is the applicant's full name?", "hi-IN": "Aavedak ka poora naam kya hai?", "kn-IN": "Arjidarara hesaru enu?" } },
+          { id: "district", label: "Village, District & State", q: { "en-IN": "Which district and state do you live in?", "hi-IN": "Aapka zila aur rajya kaunsa hai?", "kn-IN": "Nimma jille mattu rajya yavudu?" } },
+          { id: "account", label: "DBT Bank Account Number", critical: true, minLen: 9, q: { "en-IN": "Tell me your bank account number for direct benefit transfer.", "hi-IN": "Apna bank account number bataiye.", "kn-IN": "Nimma bank khate sankhye heli." } },
+          { id: "land", label: "Cultivable Land Area (Acres)", q: { "en-IN": "How many acres of agricultural land do you own?", "hi-IN": "Aapke paas kitni zameen hai?", "kn-IN": "Nimma hattira eshtu ekare bhoomi ide?" } }
+        ]
+      }
+    };
+
+    const MSG = {
+      "en-IN": { got: v => `Got it, ${v}. `, ask: c => `I heard ${c}. Is this correct? Say Yes or No.`, re: l => `Please say the ${l} again clearly.`, fix: "Let us fix that. ", short: "Number too short. Please say the full number again.", done: "Form complete! Please verify your numbers and click Download." },
+      "hi-IN": { got: v => `Theek hai, ${v}. `, ask: c => `Maine ${c} suna. Kya yeh sahi hai? Haan ya Na bolein.`, re: l => `Kripya ${l} phir se saaf bolein.`, fix: "Ise phir se bharte hain. ", short: "Number adhoora hai. Poora number phir se bolein.", done: "Form poora ho gaya hai! Kripya jaanch karein aur Download karein." },
+      "kn-IN": { got: v => `Sari, ${v}. `, ask: c => `Naanu ${c} kelisikonde. Idu sariyagideya? Howdu athava Illa heli.`, re: l => `Dayavittu ${l} mattomme heli.`, fix: "Idannu mattomme tumbona. ", short: "Sankhye kadime ide. Poorthi sankhye heli.", done: "Form poorthi aagide! Dayavittu parikshisi mattu Download maadi." }
+    };
+
+    let currentKey = 'kyc', step = 0, awaitingConfirm = false, pendingValue = '', recognition = null, greeted = false;
+
+    function speak(text) {
+      const box = document.getElementById('promptText');
+      if (box) box.innerText = text;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const wanted = document.getElementById('langSelect').value;
+        const voices = window.speechSynthesis.getVoices();
+        const ok = voices.some(v => v.lang.toLowerCase().startsWith(wanted.split('-')));
+        u.lang = ok ? wanted : 'en-IN';
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function greetOnce() {
+      if (!greeted && document.getElementById('homeView').style.display !== 'none') {
+        greeted = true;
+        const lang = document.getElementById('langSelect').value;
+        speak(WELCOME[lang] || WELCOME['en-IN']);
+      }
+    }
+
+    function speakWelcome(e) {
+      if (e) e.stopPropagation();
+      greeted = true;
+      const lang = document.getElementById('langSelect').value;
+      speak(WELCOME[lang] || WELCOME['en-IN']);
+    }
+
+    function goHome() { window.speechSynthesis.cancel(); document.getElementById('workView').style.display = 'none'; document.getElementById('homeView').style.display = 'block'; }
+    function startForm(key) { greeted = true; currentKey = key; document.getElementById('homeView').style.display = 'none'; document.getElementById('workView').style.display = 'block'; renderForm(true); }
+
+    function updateProgress() {
+      const total = FORMS[currentKey].fields.length;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.round((step / total) * 100)) + '%';
+      document.getElementById('stepCounter').innerText = step >= total ? 'Completed ✓' : `Question ${step + 1} of ${total}`;
+    }
+
+    function renderForm(intro = false) {
+      const form = FORMS[currentKey], lang = document.getElementById('langSelect').value;
+      document.getElementById('formTitle').innerText = form.title;
+      const box = document.getElementById('formFields'); box.innerHTML = '';
+      form.fields.forEach((f, i) => {
+        box.innerHTML += `<div id="row-${i}" class="field-row ${i===0?'active':''} ${f.critical?'critical':''}"><label>${f.label} ${f.critical?'⚠️ (Digit Verification)':''}</label><input id="input-${i}" type="text" placeholder="Waiting for voice..." /></div>`;
+      });
+      step = 0; awaitingConfirm = false; updateProgress();
+      speak((intro ? form.intro[lang] : '') + form.fields.at(0).q[lang]);
+    }
+
+    function askCurrentQuestion(say = true) {
+      const form = FORMS[currentKey], lang = document.getElementById('langSelect').value;
+      updateProgress();
+      document.querySelectorAll('.field-row').forEach((r, i) => r.classList.toggle('active', i === step));
+      const msg = step >= form.fields.length ? MSG[lang].done : form.fields[step].q[lang];
+      if (say) speak(msg); else document.getElementById('promptText').innerText = msg;
+    }
+
+    function cleanSpoken(raw, field) {
+      let t = raw.trim().replace(/^(my full name is|my name is|this is|i am|mera poora naam|mera naam|naam|nanna poorthi hesaru|nanna hesaru|hesaru)\s+/i, '').replace(/\s+(hai|hoon|ide|agide)$/i, '').trim();
+      if (field.critical || field.id === 'mobile' || field.id === 'account') { const d = t.replace(/\D/g, ''); if (d.length >= 4) return d; }
+      if (field.id === 'ifsc') return t.replace(/\s+/g, '').toUpperCase();
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+
+    function processInput(raw) {
+      if (!raw) return;
+      document.getElementById('transcriptBox').innerText = `Heard: "${raw}"`;
+      const low = raw.toLowerCase(), form = FORMS[currentKey], lang = document.getElementById('langSelect').value, m = MSG[lang];
+      if (low.includes('repeat') || low.includes('phir se') || low.includes('mattomme')) { askCurrentQuestion(true); return; }
+      if (low.includes('go back') || low.includes('wrong') || low.includes('galat') || low.includes('tappu')) {
+        awaitingConfirm = false; if (step > 0) step--;
+        document.getElementById('input-' + step).value = ''; document.getElementById('row-' + step).classList.remove('filled');
+        updateProgress(); speak(m.fix + form.fields[step].q[lang]); return;
+      }
+      if (awaitingConfirm) {
+        if (/yes|haan|ha|correct|sahi|howdu|sari/i.test(low)) {
+          document.getElementById('input-' + step).value = pendingValue; document.getElementById('row-' + step).classList.add('filled');
+          awaitingConfirm = false; step++; askCurrentQuestion(true);
+        } else { awaitingConfirm = false; speak(m.re(form.fields[step].label)); }
+        return;
+      }
+      if (step >= form.fields.length) return;
+      const field = form.fields[step], cleaned = cleanSpoken(raw, field);
+      if ((field.len && cleaned.length !== field.len) || (field.minLen && cleaned.length < field.minLen)) { speak(m.short); return; }
+      if (field.critical) {
+        pendingValue = cleaned; awaitingConfirm = true;
+        document.getElementById('input-' + step).value = cleaned + " (Confirming...)";
+        speak(m.ask(cleaned.match(/.{1,4}/g).join(' - '))); return;
+      }
+      document.getElementById('input-' + step).value = cleaned; document.getElementById('row-' + step).classList.add('filled');
+      step++; updateProgress();
+      document.querySelectorAll('.field-row').forEach((r, i) => r.classList.toggle('active', i === step));
+      speak(m.got(cleaned) + (step < form.fields.length ? form.fields[step].q[lang] : m.done));
+    }
+
+    function toggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert("Please use Google Chrome or Edge."); return; }
+      window.speechSynthesis.cancel();
+      const btn = document.getElementById('micBtn');
+      if (recognition) { recognition.stop(); recognition = null; btn.classList.remove('listening'); return; }
+      recognition = new SR();
+      recognition.lang = document.getElementById('langSelect').value;
+      recognition.onstart = () => { btn.classList.add('listening'); btn.innerHTML = '🛑 Listening...'; };
+      recognition.onresult = (e) => { processInput(e.results.item(0).item(0).transcript); };
+      recognition.onerror = () => { btn.classList.remove('listening'); btn.innerHTML = '🎤 Tap to<br>Speak'; };
+      recognition.onend = () => { btn.classList.remove('listening'); btn.innerHTML = '🎤 Tap to<br>Speak'; recognition = null; };
+      recognition.start();
+    }
+
+    function submitManual() { const i = document.getElementById('manualInput'); processInput(i.value); i.value = ''; }
+    function changeLang() {
+      if (document.getElementById('workView').style.display === 'block') askCurrentQuestion(true);
+      else speakWelcome();
+    }
+    function resetForm() { renderForm(true); }
+    function handleCustomUpload(e) {
+      const file = e.target.files.item(0); if (!file) return;
+      startForm('kyc'); document.getElementById('formTitle').innerText = "CUSTOM FORM: " + file.name;
+      const img = document.getElementById('customPreview');
+      if (file.type.startsWith('image/')) { img.src = URL.createObjectURL(file); img.style.display = 'block'; } else { img.style.display = 'none'; }
+    }
+    window.addEventListener('load', () => { setTimeout(() => { greetOnce(); }, 400); });
+  </script>
+</body>
+</html>
+
+
